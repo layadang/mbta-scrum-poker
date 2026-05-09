@@ -84,6 +84,13 @@ def vote(request, room_name: str, user_name: str, vote_value: int):
 
 
 @require_POST
+def remove_voter(request, room_name: str, user_name):
+    room = get_object_or_404(Room, room_name=room_name)
+    room.vote_set.filter(user_name=user_name).delete()
+    return JsonResponse(_get_results_data(room), json_dumps_params={"sort_keys": True})
+
+
+@require_POST
 def reveal(request, room_name: str):
     room = get_object_or_404(Room, room_name=room_name)
     room.is_revealed = True
