@@ -17,12 +17,19 @@ def index(request):
 def detail(request, room_name: str):
     room = get_object_or_404(Room, room_name=room_name)
 
-    room_detail = {"id": room.id, "room_name": room.room_name, "voter_count": room.vote_set.count()}
+    room_detail = {
+        "id": room.id,
+        "created_at": room.created_at,
+        "is_revealed": room.is_revealed,
+        "room_name": room.room_name,
+        "voter_count": room.vote_set.count(),
+    }
 
     return JsonResponse(room_detail, json_dumps_params={"sort_keys": True})
 
 
 def results(request, room_name: str):
+    room_details = detail(request, room_name)
     room = get_object_or_404(Room, room_name=room_name)
     votes = room.vote_set.all()
 
@@ -30,14 +37,10 @@ def results(request, room_name: str):
     for vote in votes:
         votes_dict[vote.user_name] = vote.value
 
-    room_results = {
-        "id": room.id,
-        "room_name": room.room_name,
-        "voter_count": room.vote_set.count(),
-        "votes": votes_dict,
-    }
+    room_details = detail(request, room_name)
+    room_details["votes"] = votes_dict
 
-    return JsonResponse(room_results, json_dumps_params={"sort_keys": True})
+    return JsonResponse(room_details, json_dumps_params={"sort_keys": True})
 
 
 def vote(request, room_name: str, user_name: str, vote_value: int):
