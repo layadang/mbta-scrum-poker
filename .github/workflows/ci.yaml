@@ -1,0 +1,27 @@
+name: ci
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Install the latest version of uv
+      uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
+
+    - name: uv sync
+      run: |
+        uv sync
+
+    - name: check migrations
+      run: |
+        uv run manage.py makemigrations --check --dry-run
+
+    - name: run pre-commit checks
+      run: |
+        pre-commit run --all-files
