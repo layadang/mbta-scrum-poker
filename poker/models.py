@@ -23,7 +23,7 @@ class Vote(models.Model):
         TWENTY = 20, "20"
 
     room = models.ForeignKey(Room, on_delete=models.CASCADE)
-    value = models.IntegerField(choices=VoteValue)
+    value = models.IntegerField(choices=VoteValue, null=True, blank=True)
     user_name = models.CharField(max_length=50)
 
     def __str__(self):
