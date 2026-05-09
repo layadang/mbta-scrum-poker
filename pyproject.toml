@@ -4,6 +4,28 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
-dependencies = [
-    "django>=6.0.4",
+classifiers = [
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
 ]
+dependencies = [
+  "django>=6.0.4",
+]
+
+[dependency-groups]
+dev = [
+  "django-stubs[compatible-mypy]>=6.0.3",
+  "pre-commit>=4.6",
+]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 120
+lint.select = [ "E", "F", "I" ]
+
+[tool.mypy]
+plugins = [ "mypy_django_plugin.main" ]
+
+[tool.django-stubs]
+django_settings_module = "mbtascrumpoker.settings"

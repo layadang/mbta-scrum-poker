@@ -1,12 +1,13 @@
 from django.db import models
 
+
 class Room(models.Model):
     room_name = models.CharField(max_length=50)
 
     def __str__(self):
-        """Room model string representation
-        """
+        """Room model string representation"""
         return self.room_name
+
 
 class Vote(models.Model):
     class VoteValue(models.IntegerChoices):
@@ -24,6 +25,5 @@ class Vote(models.Model):
     user_name = models.CharField(max_length=50)
 
     def __str__(self):
-        """Vote model string representation, vote result
-        """
+        """Vote model string representation, vote result"""
         return f"{self.user_name} {self.value}"
