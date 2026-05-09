@@ -5,8 +5,6 @@ from . import views
 urlpatterns = [
     # GET /poker/
     path("", views.index, name="index"),
-    # POST /poker/<room_name>/
-    path("<str:room_name>/", views.detail, name="detail"),
     # GET /poker/<room_name>/results/
     path("<str:room_name>/results/", views.results, name="results"),
     # POST /poker/<room_name>/reveal/
@@ -19,4 +17,6 @@ urlpatterns = [
     path("<str:room_name>/vote/<str:user_name>/", views.vote_detail, name="vote detail"),
     # POST /poker/<room_name>/vote/<user_name>/<vote_value>/
     path("<str:room_name>/vote/<str:user_name>/<int:vote_value>/", views.vote, name="vote"),
+    # POST /poker/<room_name>/
+    path("<str:room_name>/", views.detail, name="detail"),
 ]

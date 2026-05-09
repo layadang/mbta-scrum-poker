@@ -18,6 +18,18 @@ def _get_room_detail(room: Room) -> dict:
     return room_detail
 
 
+def _get_results_data(room: Room) -> dict:
+    room_detail = _get_room_detail(room)
+
+    if not room.is_revealed:
+        room_detail["votes"] = "votes not revealed"
+        return room_detail
+
+    room_detail["votes"] = {vote.user_name: vote.value for vote in room.vote_set.all()}
+
+    return room_detail
+
+
 @require_GET
 def index(request):
     rooms = Room.objects.all()
@@ -44,21 +56,7 @@ def detail(request, room_name: str):
 @require_GET
 def results(request, room_name: str):
     room = get_object_or_404(Room, room_name=room_name)
-
-    room_detail = _get_room_detail(room)
-
-    if not room.is_revealed:
-        room_detail["votes"] = "votes not revealed"
-        return JsonResponse(room_detail, json_dumps_params={"sort_keys": True})
-
-    votes = room.vote_set.filter()
-    votes_dict = {}
-    for vote in votes:
-        votes_dict[vote.user_name] = vote.value
-
-    room_detail["votes"] = votes_dict
-
-    return JsonResponse(room_detail, json_dumps_params={"sort_keys": True})
+    return JsonResponse(_get_results_data(room), json_dumps_params={"sort_keys": True})
 
 
 @require_POST
@@ -91,7 +89,7 @@ def reveal(request, room_name: str):
     room.is_revealed = True
     room.save()
 
-    return results(request, room_name)
+    return JsonResponse(_get_results_data(room), json_dumps_params={"sort_keys": True})
 
 
 @require_POST
@@ -100,7 +98,7 @@ def hide(request, room_name: str):
     room.is_revealed = False
     room.save()
 
-    return results(request, room_name)
+    return JsonResponse(_get_results_data(room), json_dumps_params={"sort_keys": True})
 
 
 @require_POST
@@ -108,12 +106,8 @@ def reset(request, room_name: str):
     room = get_object_or_404(Room, room_name=room_name)
     room.is_revealed = False
 
-    votes = room.vote_set.all()
-
-    for vote in votes:
-        vote.value = None
-        vote.save()
+    room.vote_set.all().update(value=None)
 
     room.save()
 
-    return results(request, room_name)
+    return JsonResponse(_get_results_data(room), json_dumps_params={"sort_keys": True})
