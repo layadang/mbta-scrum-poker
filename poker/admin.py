@@ -1,3 +1,5 @@
 from django.contrib import admin
 
-# Register your models here.
+from poker.models import Room
+
+admin.site.register(Room)
