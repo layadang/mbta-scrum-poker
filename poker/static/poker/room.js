@@ -1,9 +1,10 @@
-console.log("hello world")
+const roomSlug = document.getElementById("room-slug").textContent.trim();
+const socket = new WebSocket(`ws://${window.location.host}/ws/${roomSlug}/`)
 
-const socket = new WebSocket(`ws://${window.location.host}/ws/sample/`)
+console.log(socket)
 
 socket.onmessage = function(e) {
-    console.log("server:" + e.data);
+    console.log("server: " + e.data);
 };
 
 socket.onopen = function(e) {

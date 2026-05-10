@@ -10,6 +10,7 @@
         <script src="{% static 'poker/room.js' %}" defer></script>
     </head>
     <body>
+        <span id="room-slug" hidden>{{ room.slug }}</span>
         <h1>Welcome to "{{ room.room_name }}"!</h1>
         {% if user_name %}
             <h2>You are: {{ user_name }}</h2>
@@ -27,9 +28,7 @@
                 <input type="hidden" name="action" value="vote">
                 <div>
                     {% for value in vote_choices %}
-                        <input type="radio" name="value" id="{{ value }}" value="{{ value }}">
-                        <label for="{{ value }}">{{ value }}</label>
-                        <br>
+                        <button class="submit-button" id="submit-button-{{ value }}">{{ value }}</button>
                     {% endfor %}
                 </div>
             </form>

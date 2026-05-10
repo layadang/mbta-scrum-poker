@@ -8,7 +8,7 @@ from poker.models import Room, Vote
 
 def index(request):
     if request.method == "POST":
-        room_name = request.POST.get("room_name")
+        room_name = request.POST.get("room_name").strip()
         user_name = request.POST.get("user_name")
         action = request.POST.get("action")
 
