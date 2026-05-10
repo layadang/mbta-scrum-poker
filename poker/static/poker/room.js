@@ -13,10 +13,29 @@ socket.onmessage = function(event) {
 
     const sender = data.sender;
     const message = data.message;
+    const messageType = data.message_type;
 
-    const voteValueElement = document.getElementById(`vote-data-card-${sender}`);
-    const voteValue = voteValueElement.querySelector("span");
-    voteValue.textContent = message;
+    if (messageType == "vote") {
+        const voteBox = document.getElementById("vote-data-box");
+        //  Update vote
+        const voteValueElement = document.getElementById(`vote-data-card-${sender}`);
+        if (voteValueElement == null) {
+            console.log("missing vote card for " + sender);
+
+            const newVoteCard = document.createElement("div");
+            newVoteCard.className = "vote-data-card";
+            newVoteCard.id = `vote-data-card-${sender}`
+            newVoteCard.innerHTML = `
+                <p>
+                    ${sender}: <span class="vote-value">${message}</span>
+                </p>
+            `;
+            voteBox.append(newVoteCard);
+        } else {
+            const voteValue = voteValueElement.querySelector("span");
+            voteValue.textContent = message;
+        };
+    };
 
 };
 
@@ -25,7 +44,12 @@ voteButtons.forEach(voteButton => {
         const voteValue = event.target.textContent;
         socket.send(JSON.stringify({
             "message": voteValue,
-            "sender": userName
+            "sender": userName,
+            "message_type": "vote"
     }));
     });
 });
+
+socket.onclose = (event) => {
+    console.log("Connection closed", event.code, event.reason);
+};

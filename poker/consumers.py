@@ -20,14 +20,19 @@ class RoomConsumer(AsyncWebsocketConsumer):
         await self.channel_layer.group_discard(group=self.room_group_name, channel=self.channel_name)
 
     async def receive(self, text_data):
+        data: dict = json.loads(text_data)
 
-        text_data_json = json.loads(text_data)
-        message = text_data_json["message"]
-        sender = text_data_json["sender"]
+        if not isinstance(data, dict):
+            raise ValueError("Expected to receive JSON object")
 
-        print(f"message: {message}", f"sender: {sender}")
+        message = data.get("message")
+        sender = data.get("sender")
+        message_type = data.get("message_type")
+
         slug = self.room_slug
-        await self.save_vote_item(sender, message, slug)
+
+        if message_type == "vote":
+            await self.save_vote_item(sender, message, slug)
 
         await self.channel_layer.group_send(
             group=self.room_group_name,
@@ -35,13 +40,12 @@ class RoomConsumer(AsyncWebsocketConsumer):
                 "type": "room_message",
                 "message": message,
                 "sender": sender,
+                "message_type": message_type,
             },
         )
 
     async def room_message(self, event):
-        message = event["message"]
-        sender = event["sender"]
-        await self.send(text_data=json.dumps({"message": message, "sender": sender}))
+        await self.send(text_data=json.dumps(event))
 
     @database_sync_to_async
     def create_vote_item(self, sender, message, slug):
