@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="An MBTA-themed scrum poker">
+        <meta name="keywords" content="mbta, scrum, poker, planning">
+        <title>MBTA Scrum Poker</title>
+    </head>
+    <body>
+        <h1>Welcome to "{{ room.room_name }}"!</h1>
+        {% if user_name %}
+            <h2>You are: {{ user_name }}</h2>
+        {% else %}
+            <h2>Spectator mode</h2>
+        {% endif %}
+        <div>
+            <ul>
+                {% for vote in votes %}<li>{{ vote.user_name }}: {{ vote.value }}</li>{% endfor %}
+            </ul>
+        </div>
+        {% if mode == "join" %}
+            <form method="post" action="" id="vote-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="vote">
+                <div>
+                    {% for value in vote_choices %}
+                        <input type="radio" name="value" id="{{ value }}" value="{{ value }}">
+                        <label for="{{ value }}">{{ value }}</label>
+                        <br>
+                    {% endfor %}
+                </div>
+            </form>
+        {% endif %}
+        <form method="post" action="" id="exit">
+            {% csrf_token %}
+            <button type="submit" name="action" value="exit">Exit</button>
+        </form>
+    </body>
+</html>

@@ -22,6 +22,14 @@ class Vote(models.Model):
         THIRTEEN = 13, "13"
         TWENTY = 20, "20"
 
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["room", "user_name"],
+                name="unique_user_per_room",
+            )
+        ]
+
     room = models.ForeignKey(Room, on_delete=models.CASCADE)
     value = models.IntegerField(choices=VoteValue, null=True, blank=True)
     user_name = models.CharField(max_length=50)
