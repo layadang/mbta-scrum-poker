@@ -30,5 +30,5 @@ urlpatterns = [
     ####     UI url patterns     ####
     #################################
     path("", ui.index, name="ui main index"),
-    path("room/<str:room_name>/", ui.room, name="room"),
+    path("room/<str:room_slug>/", ui.room, name="room"),
 ]
