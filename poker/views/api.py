@@ -1,6 +1,6 @@
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404
-from django.views.decorators.http import require_GET, require_http_methods, require_POST
+from django.views.decorators.http import require_GET, require_POST
 
 from poker.models import Room, Vote
 
@@ -44,7 +44,7 @@ def index(request):
     return JsonResponse(rooms_dict, json_dumps_params={"sort_keys": True})
 
 
-@require_http_methods(["GET", "POST"])
+@require_POST
 def detail(request, room_name: str):
     room, _ = Room.objects.get_or_create(room_name=room_name)
 
