@@ -1,1 +1,1 @@
-websocket_urlpatterns = []
+websocket_urlpatterns: list = []
