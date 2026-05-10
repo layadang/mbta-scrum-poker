@@ -20,15 +20,19 @@
             </ul>
         </div>
         {% if mode == "join" %}
-            <div>
-                {% for value in vote_choices %}
-                    <input type="radio" name="value" id="{{ value }}" value="{{ value }}">
-                    <label for="{{ value }}">{{ value }}</label>
-                    <br>
-                {% endfor %}
-            </div>
+            <form method="post" action="" id="vote-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="vote">
+                <div>
+                    {% for value in vote_choices %}
+                        <input type="radio" name="value" id="{{ value }}" value="{{ value }}">
+                        <label for="{{ value }}">{{ value }}</label>
+                        <br>
+                    {% endfor %}
+                </div>
+            </form>
         {% endif %}
-        <form method="post" action="">
+        <form method="post" action="" id="exit">
             {% csrf_token %}
             <button type="submit" name="action" value="exit">Exit</button>
         </form>
