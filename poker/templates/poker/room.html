@@ -28,5 +28,9 @@
                 {% endfor %}
             </div>
         {% endif %}
+        <form method="post" action="">
+            {% csrf_token %}
+            <button type="submit" name="action" value="exit">Exit</button>
+        </form>
     </body>
 </html>
