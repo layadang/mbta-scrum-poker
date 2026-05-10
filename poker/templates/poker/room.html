@@ -14,10 +14,11 @@
         <h1>Welcome to "{{ room.room_name }}"!</h1>
         {% if user_name %}
             <h2>You are: {{ user_name }}</h2>
+            <span id="user-name" hidden>{{ user_name }}</span>
         {% else %}
             <h2>Spectator mode</h2>
         {% endif %}
-        <div>
+        <div id="vote-data-box">
             <ul>
                 {% for vote in votes %}<li>{{ vote.user_name }}: {{ vote.value }}</li>{% endfor %}
             </ul>
@@ -28,7 +29,7 @@
                 <input type="hidden" name="action" value="vote">
                 <div>
                     {% for value in vote_choices %}
-                        <button class="submit-button" id="submit-button-{{ value }}">{{ value }}</button>
+                        <button type="button" class="vote-button" id="vote-button-{{ value }}">{{ value }}</button>
                     {% endfor %}
                 </div>
             </form>
