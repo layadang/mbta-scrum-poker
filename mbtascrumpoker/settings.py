@@ -30,6 +30,8 @@ ALLOWED_HOSTS = ["localhost", "127.0.0.1", "192.168.x.x"]
 # Application definition
 
 INSTALLED_APPS = [
+    "daphne",
+    "channels",
     "poker.apps.PokerConfig",
     "django.contrib.admin",
     "django.contrib.auth",
@@ -66,8 +68,16 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = "mbtascrumpoker.wsgi.application"
+ASGI_APPLICATION = "mbtascrumpoker.asgi.application"
 
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+            "hosts": [("127.0.0.1", 6379)],
+        },
+    },
+}
 
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
