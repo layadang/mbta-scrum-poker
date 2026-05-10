@@ -19,9 +19,13 @@
             <h2>Spectator mode</h2>
         {% endif %}
         <div id="vote-data-box">
-            <ul>
-                {% for vote in votes %}<li>{{ vote.user_name }}: {{ vote.value }}</li>{% endfor %}
-            </ul>
+            {% for vote in votes %}
+                <div class="vote-data-card" id="vote-data-card-{{ vote.user_name }}">
+                    <p>
+                        {{ vote.user_name }}: <span class="vote-value">{{ vote.value }}</span>
+                    </p>
+                </div>
+            {% endfor %}
         </div>
         {% if mode == "join" %}
             <form method="post" action="" id="vote-form">
