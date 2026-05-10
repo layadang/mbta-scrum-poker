@@ -9,11 +9,24 @@
     </head>
     <body>
         <h1>Welcome to "{{ room.room_name }}"!</h1>
-        {% if user_name %}<h2>You are: {{ user_name }}</h2>{% endif %}
+        {% if user_name %}
+            <h2>You are: {{ user_name }}</h2>
+        {% else %}
+            <h2>Spectator mode</h2>
+        {% endif %}
         <div>
             <ul>
                 {% for vote in votes %}<li>{{ vote.user_name }}: {{ vote.value }}</li>{% endfor %}
             </ul>
         </div>
+        {% if mode == "join" %}
+            <div>
+                {% for value in vote_choices %}
+                    <input type="radio" name="value" id="{{ value }}" value="{{ value }}">
+                    <label for="{{ value }}">{{ value }}</label>
+                    <br>
+                {% endfor %}
+            </div>
+        {% endif %}
     </body>
 </html>

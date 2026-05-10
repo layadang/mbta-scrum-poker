@@ -8,15 +8,25 @@ def index(request):
     if request.method == "POST":
         room_name = request.POST.get("room_name")
         user_name = request.POST.get("user_name")
+        action = request.POST.get("action")
 
         room, _ = Room.objects.get_or_create(room_name=room_name)
+
+        request.session["user_name"] = user_name
+        request.session["mode"] = action
+
+        if action == "spectate":
+            request.session.pop("user_name")
+            return redirect(reverse("poker:room", args=[room_name]))
+
+        if not user_name:
+            error_message = {"error_message": "Nickname is required to vote"}
+            return render(request, "poker/index.html", error_message)
 
         Vote.objects.get_or_create(
             room=room,
             user_name=user_name,
         )
-
-        request.session["user_name"] = user_name
 
         return redirect(reverse("poker:room", args=[room_name]))
 
@@ -31,9 +41,11 @@ def room(request, room_name: str):
     user_name = request.session.get("user_name")
 
     context = {
+        "mode": request.session.get("mode"),
         "room": room,
-        "votes": votes,
         "user_name": user_name,
+        "vote_choices": Vote.VoteValue.values,
+        "votes": votes,
     }
 
     return render(request, "poker/room.html", context)

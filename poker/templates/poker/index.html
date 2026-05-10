@@ -15,15 +15,16 @@
                 <input type="text"
                        id="user_name"
                        name="user_name"
-                       placeholder="Your nickname"
-                       required>
+                       placeholder="Your nickname">
                 <input type="text"
                        id="room_name"
                        name="room_name"
                        placeholder="Room name"
                        required>
-                <button type="submit">Join Room</button>
+                <button type="submit" name="action" value="join">Join Room</button>
+                <button type="submit" name="action" value="spectate">Spectate</button>
             </div>
+            {% if error_message %}<p>{{ error_message }}</p>{% endif %}
         </form>
     </body>
 </html>
