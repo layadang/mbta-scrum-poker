@@ -16,7 +16,9 @@ def index(request):
             user_name=user_name,
         )
 
-        return redirect(reverse("poker:room", args=[room_name]) + f"?user_name={user_name}")
+        request.session["user_name"] = user_name
+
+        return redirect(reverse("poker:room", args=[room_name]))
 
     return render(request, "poker/index.html")
 
@@ -26,7 +28,7 @@ def room(request, room_name: str):
 
     votes = room.vote_set.all()
 
-    user_name = request.GET.get("user_name")
+    user_name = request.session.get("user_name")
 
     context = {
         "room": room,
