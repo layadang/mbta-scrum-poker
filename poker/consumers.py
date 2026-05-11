@@ -20,6 +20,8 @@ class RoomConsumer(AsyncWebsocketConsumer):
     async def receive(self, text_data):
         data: dict = json.loads(text_data)
 
+        print(f"django received: {data}")
+
         if not isinstance(data, dict):
             raise ValueError("Expected to receive JSON object")
 
@@ -48,8 +50,11 @@ class RoomConsumer(AsyncWebsocketConsumer):
     @database_sync_to_async
     def create_vote_item(self, sender, message, slug):
         room = Room.objects.get(slug=slug)
-
-        vote, _ = room.vote_set.update_or_create(user_name=sender, room=room, defaults={"value": int(message)})
+        try:
+            vote_value = int(message)
+        except (TypeError, ValueError):
+            return
+        vote, _ = room.vote_set.update_or_create(user_name=sender, room=room, defaults={"value": vote_value})
 
         return vote
 
@@ -66,13 +71,33 @@ class IndexConsumer(AsyncWebsocketConsumer):
     async def receive(self, text_data):
         data: dict = json.loads(text_data)
 
-        message = data.get("message")
-        # sender = data.get("sender")
-        # message_type = data.get("message_type")
+        room_name = data.get("message")
+        user_name = data.get("sender")
+        message_type = data.get("message_type")
 
-        print(data)
+        room_obj = await self.get_or_create_room(room_name)
 
-        await self.send(text_data=json.dumps({"response": f"Server received: {message}"}))
+        room_slug = room_obj.slug
+
+        room_group_name = f"group-{room_slug}"
+
+        await self.channel_layer.group_send(
+            group=room_group_name,
+            message={
+                "type": "room_message",
+                "message": room_name,
+                "sender": user_name,
+                "message_type": message_type,
+            },
+        )
+
+    async def room_message(self, event):
+        await self.send(text_data=json.dumps(event))
 
     async def disconnect(self, close_code):
         pass
+
+    @database_sync_to_async
+    def get_or_create_room(self, room_name):
+        room_obj, _ = Room.objects.get_or_create(room_name=room_name)
+        return room_obj
