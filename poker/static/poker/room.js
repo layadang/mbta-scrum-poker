@@ -1,6 +1,6 @@
 const roomSlug = document.getElementById("room-slug").textContent.trim();
 const userName = document.getElementById("user-name").textContent.trim();
-const socket = new WebSocket(`ws://${window.location.host}/ws/${roomSlug}/`)
+const socket = new WebSocket(`ws://${window.location.host}/ws/room/${roomSlug}/`)
 
 console.log(socket)
 
@@ -20,8 +20,6 @@ socket.onmessage = function(event) {
         //  Update vote
         const voteValueElement = document.getElementById(`vote-data-card-${sender}`);
         if (voteValueElement == null) {
-            console.log("missing vote card for " + sender);
-
             const newVoteCard = document.createElement("div");
             newVoteCard.className = "vote-data-card";
             newVoteCard.id = `vote-data-card-${sender}`

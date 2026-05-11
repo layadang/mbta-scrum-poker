@@ -8,7 +8,6 @@ from poker.models import Room
 
 class RoomConsumer(AsyncWebsocketConsumer):
     async def connect(self):
-        print("connecting...")
         self.room_slug = self.scope["url_route"]["kwargs"]["room_slug"]
         self.room_group_name = f"group-{self.room_slug}"
 
@@ -16,7 +15,6 @@ class RoomConsumer(AsyncWebsocketConsumer):
         await self.accept()
 
     async def disconnect(self, close_code):
-        print(f"closing connection with code: {close_code}")
         await self.channel_layer.group_discard(group=self.room_group_name, channel=self.channel_name)
 
     async def receive(self, text_data):
@@ -57,3 +55,24 @@ class RoomConsumer(AsyncWebsocketConsumer):
 
     async def save_vote_item(self, sender, message, slug):
         await self.create_vote_item(sender, message, slug)
+
+
+class IndexConsumer(AsyncWebsocketConsumer):
+    async def connect(self):
+        print("Connected from index!!")
+        await self.accept()
+        await self.send(text_data=json.dumps({"message": "connected directly"}))
+
+    async def receive(self, text_data):
+        data: dict = json.loads(text_data)
+
+        message = data.get("message")
+        # sender = data.get("sender")
+        # message_type = data.get("message_type")
+
+        print(data)
+
+        await self.send(text_data=json.dumps({"response": f"Server received: {message}"}))
+
+    async def disconnect(self, close_code):
+        pass
