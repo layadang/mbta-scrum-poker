@@ -1,5 +1,5 @@
-const roomSlug = document.getElementById("room-slug").textContent.trim();
-const userName = document.getElementById("user-name").textContent.trim();
+const roomSlug = document.getElementById("room-slug")?.textContent?.trim();
+const userName = document.getElementById("user-name")?.textContent?.trim();
 const socket = new WebSocket(`ws://${window.location.host}/ws/room/${roomSlug}/`)
 
 console.log(socket)
@@ -61,6 +61,17 @@ socket.onmessage = function(event) {
         };
     };
 
+    if (messageType == "reveal") {
+        if (message) {
+            console.log("revealed.....");
+            const voteValues = document.querySelectorAll("span.vote-value");
+            voteValues.forEach(voteValue => {
+                voteValue.textContent = "hidden";
+                voteValue.className = "vote-value-hidden";
+            });
+        }
+    };
+
 };
 
 const voteButtons = document.querySelectorAll("button[id^=vote-button]");
@@ -77,12 +88,38 @@ voteButtons.forEach(voteButton => {
 });
 
 const exitButton = document.getElementById("exit-button")
-console.log("exit button found");
 exitButton.addEventListener("click", (event) => {
     socket.send(JSON.stringify({
         "message": roomSlug,
         "sender": userName,
         "message_type": "exit"
+    }));
+});
+
+const hideButton = document.getElementById("hide-button")
+hideButton?.addEventListener("click", (event) => {
+    socket.send(JSON.stringify({
+        "message": roomSlug,
+        "sender": userName,
+        "message_type": "hide"
+    }));
+});
+
+const revealButton = document.getElementById("reveal-button")
+revealButton?.addEventListener("click", (event) => {
+    socket.send(JSON.stringify({
+        "message": roomSlug,
+        "sender": userName,
+        "message_type": "reveal"
+    }));
+});
+
+const resetButton = document.getElementById("reset-button")
+resetButton?.addEventListener("click", (event) => {
+    socket.send(JSON.stringify({
+        "message": roomSlug,
+        "sender": userName,
+        "message_type": "reset"
     }));
 });
 

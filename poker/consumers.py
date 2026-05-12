@@ -34,6 +34,10 @@ class RoomConsumer(AsyncWebsocketConsumer):
         if message_type == "vote":
             await self.save_vote_item(sender, message, slug)
 
+        if message_type == "reveal":
+            message = await self.reveal_room_vote(slug)
+            print(message)
+
         await self.channel_layer.group_send(
             group=self.room_group_name,
             message={
@@ -57,6 +61,16 @@ class RoomConsumer(AsyncWebsocketConsumer):
         vote, _ = room.vote_set.update_or_create(user_name=sender, room=room, defaults={"value": vote_value})
 
         return vote
+
+    @database_sync_to_async
+    def reveal_all_vote_items(self, slug):
+        room = Room.objects.get(slug=slug)
+        room.is_revealed = not room.is_revealed
+        room.save()
+        return room.is_revealed
+
+    async def reveal_room_vote(self, slug):
+        return await self.reveal_all_vote_items(slug)
 
     async def save_vote_item(self, sender, message, slug):
         await self.create_vote_item(sender, message, slug)
