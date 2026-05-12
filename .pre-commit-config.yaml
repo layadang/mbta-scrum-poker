@@ -22,8 +22,12 @@ repos:
     rev: v2.0.0
     hooks:
       - id: mypy
+        args: ["--show-traceback"]
         additional_dependencies:
         - django-stubs
+        - channels[daphne]
+        - types-channels
+        - types-redis
 
   - repo: https://github.com/djlint/djLint
     rev: v1.36.4

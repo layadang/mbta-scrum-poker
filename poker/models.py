@@ -1,10 +1,18 @@
 from django.db import models
+from django.utils.text import slugify
 
 
 class Room(models.Model):
     room_name = models.CharField(max_length=50)
+    slug = models.SlugField(max_length=100, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     is_revealed = models.BooleanField(default=False)
+
+    # override save method to populate slug field
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.room_name)
+        super().save(*args, **kwargs)
 
     def __str__(self):
         """Room model string representation"""

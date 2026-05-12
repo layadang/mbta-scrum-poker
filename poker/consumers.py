@@ -1,0 +1,103 @@
+import json
+
+from channels.db import database_sync_to_async
+from channels.generic.websocket import AsyncWebsocketConsumer
+
+from poker.models import Room
+
+
+class RoomConsumer(AsyncWebsocketConsumer):
+    async def connect(self):
+        self.room_slug = self.scope["url_route"]["kwargs"]["room_slug"]
+        self.room_group_name = f"group-{self.room_slug}"
+
+        await self.channel_layer.group_add(group=self.room_group_name, channel=self.channel_name)
+        await self.accept()
+
+    async def disconnect(self, close_code):
+        await self.channel_layer.group_discard(group=self.room_group_name, channel=self.channel_name)
+
+    async def receive(self, text_data):
+        data: dict = json.loads(text_data)
+
+        print(f"django received: {data}")
+
+        if not isinstance(data, dict):
+            raise ValueError("Expected to receive JSON object")
+
+        message = data.get("message")
+        sender = data.get("sender")
+        message_type = data.get("message_type")
+
+        slug = self.room_slug
+
+        if message_type == "vote":
+            await self.save_vote_item(sender, message, slug)
+
+        await self.channel_layer.group_send(
+            group=self.room_group_name,
+            message={
+                "type": "room_message",
+                "message": message,
+                "sender": sender,
+                "message_type": message_type,
+            },
+        )
+
+    async def room_message(self, event):
+        await self.send(text_data=json.dumps(event))
+
+    @database_sync_to_async
+    def create_vote_item(self, sender, message, slug):
+        room = Room.objects.get(slug=slug)
+        try:
+            vote_value = int(message)
+        except (TypeError, ValueError):
+            return
+        vote, _ = room.vote_set.update_or_create(user_name=sender, room=room, defaults={"value": vote_value})
+
+        return vote
+
+    async def save_vote_item(self, sender, message, slug):
+        await self.create_vote_item(sender, message, slug)
+
+
+class IndexConsumer(AsyncWebsocketConsumer):
+    async def connect(self):
+        print("Connected from index!!")
+        await self.accept()
+        await self.send(text_data=json.dumps({"message": "connected directly"}))
+
+    async def receive(self, text_data):
+        data: dict = json.loads(text_data)
+
+        room_name = data.get("message")
+        user_name = data.get("sender")
+        message_type = data.get("message_type")
+
+        room_obj = await self.get_or_create_room(room_name)
+
+        room_slug = room_obj.slug
+
+        room_group_name = f"group-{room_slug}"
+
+        await self.channel_layer.group_send(
+            group=room_group_name,
+            message={
+                "type": "room_message",
+                "message": room_name,
+                "sender": user_name,
+                "message_type": message_type,
+            },
+        )
+
+    async def room_message(self, event):
+        await self.send(text_data=json.dumps(event))
+
+    async def disconnect(self, close_code):
+        pass
+
+    @database_sync_to_async
+    def get_or_create_room(self, room_name):
+        room_obj, _ = Room.objects.get_or_create(room_name=room_name)
+        return room_obj

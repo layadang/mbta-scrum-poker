@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
     <head>
@@ -6,18 +7,25 @@
         <meta name="description" content="An MBTA-themed scrum poker">
         <meta name="keywords" content="mbta, scrum, poker, planning">
         <title>MBTA Scrum Poker</title>
+        <script src="{% static 'poker/room.js' %}" defer></script>
     </head>
     <body>
+        <span id="room-slug" hidden>{{ room.slug }}</span>
         <h1>Welcome to "{{ room.room_name }}"!</h1>
         {% if user_name %}
             <h2>You are: {{ user_name }}</h2>
+            <span id="user-name" hidden>{{ user_name }}</span>
         {% else %}
             <h2>Spectator mode</h2>
         {% endif %}
-        <div>
-            <ul>
-                {% for vote in votes %}<li>{{ vote.user_name }}: {{ vote.value }}</li>{% endfor %}
-            </ul>
+        <div id="vote-data-box">
+            {% for vote in votes %}
+                <div class="vote-data-card" id="vote-data-card-{{ vote.user_name }}">
+                    <p>
+                        {{ vote.user_name }}: <span class="vote-value">{{ vote.value }}</span>
+                    </p>
+                </div>
+            {% endfor %}
         </div>
         {% if mode == "join" %}
             <form method="post" action="" id="vote-form">
@@ -25,16 +33,14 @@
                 <input type="hidden" name="action" value="vote">
                 <div>
                     {% for value in vote_choices %}
-                        <input type="radio" name="value" id="{{ value }}" value="{{ value }}">
-                        <label for="{{ value }}">{{ value }}</label>
-                        <br>
+                        <button type="button" class="vote-button" id="vote-button-{{ value }}">{{ value }}</button>
                     {% endfor %}
                 </div>
             </form>
         {% endif %}
         <form method="post" action="" id="exit">
             {% csrf_token %}
-            <button type="submit" name="action" value="exit">Exit</button>
+            <button type="submit" name="action" value="exit" id="exit-button">Exit</button>
         </form>
     </body>
 </html>

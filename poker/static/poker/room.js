@@ -1,0 +1,91 @@
+const roomSlug = document.getElementById("room-slug").textContent.trim();
+const userName = document.getElementById("user-name").textContent.trim();
+const socket = new WebSocket(`ws://${window.location.host}/ws/room/${roomSlug}/`)
+
+console.log(socket)
+
+socket.onmessage = function(event) {
+    console.log("server: " + event.data);
+
+    const data = JSON.parse(event.data);
+
+    const sender = data.sender;
+    const message = data.message;
+    const messageType = data.message_type;
+
+    if (messageType == "enter") {
+        const voteBox = document.getElementById("vote-data-box");
+        // Create vote card
+        const voteValueElement = document.getElementById(`vote-data-card-${sender}`);
+        if (voteValueElement == null) {
+            const newVoteCard = document.createElement("div");
+            newVoteCard.className = "vote-data-card";
+            newVoteCard.id = `vote-data-card-${sender}`
+            newVoteCard.innerHTML = `
+                <p>
+                    ${sender}: <span class="vote-value">None</span>
+                </p>
+            `;
+            voteBox.append(newVoteCard);
+        };
+    };
+
+    if (messageType == "exit") {
+        console.log("exit message received for " + sender);
+        const voteBox = document.getElementById("vote-data-box");
+        // Delete vote card
+        const voteValueElement = document.getElementById(`vote-data-card-${sender}`);
+        console.log("deleting vote card for " + sender);
+        if (voteValueElement) {
+            voteValueElement.remove();
+        };
+    };
+
+    if (messageType == "vote") {
+        const voteBox = document.getElementById("vote-data-box");
+        //  Update vote
+        const voteValueElement = document.getElementById(`vote-data-card-${sender}`);
+        if (voteValueElement == null) {
+            const newVoteCard = document.createElement("div");
+            newVoteCard.className = "vote-data-card";
+            newVoteCard.id = `vote-data-card-${sender}`
+            newVoteCard.innerHTML = `
+                <p>
+                    ${sender}: <span class="vote-value">${message}</span>
+                </p>
+            `;
+            voteBox.append(newVoteCard);
+        } else {
+            const voteValue = voteValueElement.querySelector("span");
+            voteValue.textContent = message;
+        };
+    };
+
+};
+
+const voteButtons = document.querySelectorAll("button[id^=vote-button]");
+
+voteButtons.forEach(voteButton => {
+    voteButton.addEventListener("click", (event) => {
+        const voteValue = event.target.textContent;
+        socket.send(JSON.stringify({
+            "message": voteValue,
+            "sender": userName,
+            "message_type": "vote"
+        }));
+    });
+});
+
+const exitButton = document.getElementById("exit-button")
+console.log("exit button found");
+exitButton.addEventListener("click", (event) => {
+    socket.send(JSON.stringify({
+        "message": roomSlug,
+        "sender": userName,
+        "message_type": "exit"
+    }));
+});
+
+socket.onclose = (event) => {
+    console.log("Connection closed", event.code, event.reason);
+};

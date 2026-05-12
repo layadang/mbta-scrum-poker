@@ -8,8 +8,8 @@ from poker.models import Room, Vote
 
 def index(request):
     if request.method == "POST":
-        room_name = request.POST.get("room_name")
-        user_name = request.POST.get("user_name")
+        room_name = request.POST.get("room_name").strip()
+        user_name = request.POST.get("user_name").strip()
         action = request.POST.get("action")
 
         room, _ = Room.objects.get_or_create(room_name=room_name)
@@ -19,7 +19,7 @@ def index(request):
 
         if action == "spectate":
             request.session.pop("user_name")
-            return redirect(reverse("poker:room", args=[room_name]))
+            return redirect(reverse("poker:room", args=[room.slug]))
 
         if not user_name:
             error_message = {"error_message": "Nickname is required to vote"}
@@ -37,13 +37,13 @@ def index(request):
             error_message = {"error_message": "Internal database error"}
             return render(request, "poker/index.html", error_message)
 
-        return redirect(reverse("poker:room", args=[room_name]))
+        return redirect(reverse("poker:room", args=[room.slug]))
 
     return render(request, "poker/index.html")
 
 
-def room(request, room_name: str):
-    room, _ = Room.objects.get_or_create(room_name=room_name)
+def room(request, room_slug: str):
+    room, _ = Room.objects.get_or_create(slug=room_slug)
 
     votes = room.vote_set.all()
 
