@@ -46,7 +46,6 @@
         <form method="post" action="" id="action-box">
             {% csrf_token %}
             {% if mode == "join" %}
-                <button type="submit" name="action" value="hide" id="hide-button">Hide</button>
                 <button type="submit" name="action" value="reveal" id="reveal-button">Reveal</button>
                 <button type="submit" name="action" value="reset" id="reset-button">Reset</button>
             {% endif %}

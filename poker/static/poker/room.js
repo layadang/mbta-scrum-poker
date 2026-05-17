@@ -63,7 +63,7 @@ socket.onmessage = function(event) {
 
     if (messageType == "reveal") {
         if (message) {
-            console.log("revealed.....");
+            console.log("revealing.....");
             const voteValues = document.querySelectorAll("span.vote-value");
             voteValues.forEach(voteValue => {
                 voteValue.textContent = "hidden";
@@ -93,15 +93,6 @@ exitButton.addEventListener("click", (event) => {
         "message": roomSlug,
         "sender": userName,
         "message_type": "exit"
-    }));
-});
-
-const hideButton = document.getElementById("hide-button")
-hideButton?.addEventListener("click", (event) => {
-    socket.send(JSON.stringify({
-        "message": roomSlug,
-        "sender": userName,
-        "message_type": "hide"
     }));
 });
 

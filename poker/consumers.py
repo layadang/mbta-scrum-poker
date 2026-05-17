@@ -36,7 +36,6 @@ class RoomConsumer(AsyncWebsocketConsumer):
 
         if message_type == "reveal":
             message = await self.reveal_room_vote(slug)
-            print(message)
 
         await self.channel_layer.group_send(
             group=self.room_group_name,
