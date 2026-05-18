@@ -20,8 +20,6 @@ class RoomConsumer(AsyncWebsocketConsumer):
     async def receive(self, text_data):
         data: dict = json.loads(text_data)
 
-        print(f"django received: {data}")
-
         if not isinstance(data, dict):
             raise ValueError("Expected to receive JSON object")
 
@@ -46,7 +44,6 @@ class RoomConsumer(AsyncWebsocketConsumer):
         if message_type == "reveal":
             message = await self.reveal_room_vote(slug)
 
-        print(f"sending: {message_to_send}")
         await self.channel_layer.group_send(group=self.room_group_name, message=message_to_send)
 
     async def room_message(self, event):
@@ -87,7 +84,6 @@ class RoomConsumer(AsyncWebsocketConsumer):
 
 class IndexConsumer(AsyncWebsocketConsumer):
     async def connect(self):
-        print("Connected from index!!")
         await self.accept()
         await self.send(text_data=json.dumps({"message": "connected directly"}))
 

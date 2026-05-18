@@ -31,11 +31,9 @@ socket.onmessage = function(event) {
     };
 
     if (messageType == "exit") {
-        console.log("exit message received for " + sender);
         const voteBox = document.getElementById("vote-data-box");
         // Delete vote card
         const voteValueElement = document.getElementById(`vote-data-card-${sender}`);
-        console.log("deleting vote card for " + sender);
         if (voteValueElement) {
             voteValueElement.remove();
         };
@@ -43,7 +41,6 @@ socket.onmessage = function(event) {
 
     if (messageType == "vote") {
         const isRevealed = data.is_revealed;
-        console.log(isRevealed);
         const voteBox = document.getElementById("vote-data-box");
         //  Update vote
         const voteValueElement = document.getElementById(`vote-data-card-${sender}`);
@@ -78,7 +75,6 @@ socket.onmessage = function(event) {
 
     if (messageType == "reveal") {
         if (message) {
-            console.log("revealing.....");
             const voteValues = document.querySelectorAll("span.vote-value");
             voteValues.forEach(voteValue => {
                 voteValue.textContent = "hidden";
