@@ -83,6 +83,14 @@ socket.onmessage = function(event) {
         }
     };
 
+    if (messageType == "reset") {
+        const voteValues = document.querySelectorAll("span.vote-value");
+        voteValues.forEach(voteValue => {
+                voteValue.textContent = "hidden";
+                voteValue.className = "vote-value-hidden";
+            });
+        }
+
 };
 
 const voteButtons = document.querySelectorAll("button[id^=vote-button]");
