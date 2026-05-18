@@ -22,7 +22,12 @@
             {% for vote in votes %}
                 <div class="vote-data-card" id="vote-data-card-{{ vote.user_name }}">
                     <p>
-                        {{ vote.user_name }}: <span class="vote-value">{{ vote.value }}</span>
+                        {{ vote.user_name }}:
+                        {% if room.is_revealed %}
+                            <span class="vote-value">{{ vote.value }}</span>
+                        {% else %}
+                            <span class="vote-value-hidden">hidden</span>
+                        {% endif %}
                     </p>
                 </div>
             {% endfor %}
@@ -38,8 +43,12 @@
                 </div>
             </form>
         {% endif %}
-        <form method="post" action="" id="exit">
+        <form method="post" action="" id="action-box">
             {% csrf_token %}
+            {% if mode == "join" %}
+                <button type="submit" name="action" value="reveal" id="reveal-button">Reveal</button>
+                <button type="submit" name="action" value="reset" id="reset-button">Reset</button>
+            {% endif %}
             <button type="submit" name="action" value="exit" id="exit-button">Exit</button>
         </form>
     </body>

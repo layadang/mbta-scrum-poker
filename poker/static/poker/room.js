@@ -1,5 +1,5 @@
-const roomSlug = document.getElementById("room-slug").textContent.trim();
-const userName = document.getElementById("user-name").textContent.trim();
+const roomSlug = document.getElementById("room-slug")?.textContent?.trim();
+const userName = document.getElementById("user-name")?.textContent?.trim();
 const socket = new WebSocket(`ws://${window.location.host}/ws/room/${roomSlug}/`)
 
 console.log(socket)
@@ -31,17 +31,16 @@ socket.onmessage = function(event) {
     };
 
     if (messageType == "exit") {
-        console.log("exit message received for " + sender);
         const voteBox = document.getElementById("vote-data-box");
         // Delete vote card
         const voteValueElement = document.getElementById(`vote-data-card-${sender}`);
-        console.log("deleting vote card for " + sender);
         if (voteValueElement) {
             voteValueElement.remove();
         };
     };
 
     if (messageType == "vote") {
+        const isRevealed = data.is_revealed;
         const voteBox = document.getElementById("vote-data-box");
         //  Update vote
         const voteValueElement = document.getElementById(`vote-data-card-${sender}`);
@@ -49,17 +48,48 @@ socket.onmessage = function(event) {
             const newVoteCard = document.createElement("div");
             newVoteCard.className = "vote-data-card";
             newVoteCard.id = `vote-data-card-${sender}`
-            newVoteCard.innerHTML = `
+            if (isRevealed) {
+                const voteCardHtml = `
                 <p>
                     ${sender}: <span class="vote-value">${message}</span>
                 </p>
             `;
+            } else {
+                const voteCardHtml = `
+                <p>
+                    ${sender}: <span class="vote-value-hidden">hidden</span>
+                </p>
+            `;
+            }
+            newVoteCard.innerHTML = voteCardHtml;
             voteBox.append(newVoteCard);
         } else {
             const voteValue = voteValueElement.querySelector("span");
-            voteValue.textContent = message;
+            if (isRevealed) {
+                voteValue.textContent = message;
+            } else {
+                voteValue.textContent = "hidden";
+            }
         };
     };
+
+    if (messageType == "reveal") {
+        if (message) {
+            const voteValues = document.querySelectorAll("span.vote-value");
+            voteValues.forEach(voteValue => {
+                voteValue.textContent = "hidden";
+                voteValue.className = "vote-value-hidden";
+            });
+        }
+    };
+
+    if (messageType == "reset") {
+        const voteValues = document.querySelectorAll("span.vote-value");
+        voteValues.forEach(voteValue => {
+                voteValue.textContent = "hidden";
+                voteValue.className = "vote-value-hidden";
+            });
+        }
 
 };
 
@@ -77,12 +107,29 @@ voteButtons.forEach(voteButton => {
 });
 
 const exitButton = document.getElementById("exit-button")
-console.log("exit button found");
 exitButton.addEventListener("click", (event) => {
     socket.send(JSON.stringify({
         "message": roomSlug,
         "sender": userName,
         "message_type": "exit"
+    }));
+});
+
+const revealButton = document.getElementById("reveal-button")
+revealButton?.addEventListener("click", (event) => {
+    socket.send(JSON.stringify({
+        "message": roomSlug,
+        "sender": userName,
+        "message_type": "reveal"
+    }));
+});
+
+const resetButton = document.getElementById("reset-button")
+resetButton?.addEventListener("click", (event) => {
+    socket.send(JSON.stringify({
+        "message": roomSlug,
+        "sender": userName,
+        "message_type": "reset"
     }));
 });
 

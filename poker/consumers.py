@@ -20,8 +20,6 @@ class RoomConsumer(AsyncWebsocketConsumer):
     async def receive(self, text_data):
         data: dict = json.loads(text_data)
 
-        print(f"django received: {data}")
-
         if not isinstance(data, dict):
             raise ValueError("Expected to receive JSON object")
 
@@ -29,23 +27,39 @@ class RoomConsumer(AsyncWebsocketConsumer):
         sender = data.get("sender")
         message_type = data.get("message_type")
 
+        message_to_send: dict = {
+            "type": "room_message",
+            "message": message,
+            "sender": sender,
+            "message_type": message_type,
+        }
+
         slug = self.room_slug
 
         if message_type == "vote":
+            room_reveal_state = await self.get_revealed_state(slug)
+            message_to_send.update({"is_revealed": room_reveal_state})
             await self.save_vote_item(sender, message, slug)
 
-        await self.channel_layer.group_send(
-            group=self.room_group_name,
-            message={
-                "type": "room_message",
-                "message": message,
-                "sender": sender,
-                "message_type": message_type,
-            },
-        )
+        if message_type == "reveal":
+            message = await self.reveal_room_vote(slug)
+
+        if message_type == "reset":
+            await self.reset_vote_items(slug)
+
+        await self.channel_layer.group_send(group=self.room_group_name, message=message_to_send)
 
     async def room_message(self, event):
         await self.send(text_data=json.dumps(event))
+
+    @database_sync_to_async
+    def reset_all_vote_items(self, slug):
+        room = Room.objects.get(slug=slug)
+        room.is_revealed = False
+        room.vote_set.update(value=None)
+        room.save()
+
+        return room
 
     @database_sync_to_async
     def create_vote_item(self, sender, message, slug):
@@ -58,13 +72,33 @@ class RoomConsumer(AsyncWebsocketConsumer):
 
         return vote
 
+    @database_sync_to_async
+    def get_room_revealed_state(self, slug):
+        room = Room.objects.get(slug=slug)
+        return room.is_revealed
+
+    @database_sync_to_async
+    def reveal_all_vote_items(self, slug):
+        room = Room.objects.get(slug=slug)
+        room.is_revealed = not room.is_revealed
+        room.save()
+        return room.is_revealed
+
+    async def reveal_room_vote(self, slug):
+        return await self.reveal_all_vote_items(slug)
+
+    async def get_revealed_state(self, slug):
+        return await self.get_room_revealed_state(slug)
+
+    async def reset_vote_items(self, slug):
+        return await self.reset_all_vote_items(slug)
+
     async def save_vote_item(self, sender, message, slug):
         await self.create_vote_item(sender, message, slug)
 
 
 class IndexConsumer(AsyncWebsocketConsumer):
     async def connect(self):
-        print("Connected from index!!")
         await self.accept()
         await self.send(text_data=json.dumps({"message": "connected directly"}))
 
