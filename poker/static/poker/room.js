@@ -1,4 +1,5 @@
 const roomSlug = document.getElementById("room-slug")?.textContent?.trim();
+const roomMode = document.getElementById("room-mode")?.textContent?.trim();
 const userName = document.getElementById("user-name")?.textContent?.trim();
 const socket = new WebSocket(`ws://${window.location.host}/ws/room/${roomSlug}/`)
 
@@ -21,11 +22,24 @@ socket.onmessage = function(event) {
             const newVoteCard = document.createElement("div");
             newVoteCard.className = "vote-data-card";
             newVoteCard.id = `vote-data-card-${sender}`
+            if (roomMode == "spectate") {
             newVoteCard.innerHTML = `
-                <p>
-                    ${sender}: <span class="vote-value">None</span>
-                </p> <button class="kick-button" id="{{ vote.user_name }}"type="button">X</button>
+                <div class="vote-data-content">
+                    <p>${sender}</p><span class="vote-value"></span>
+                </div>
+
             `;
+            } else {
+            newVoteCard.innerHTML = `
+                <div class="vote-data-content">
+                <p>
+                    ${sender}<br /><span class="vote-value">None</span>
+                </p><button class="kick-button" id="{{ vote.user_name }}"type="button">X</button>
+                </div>
+
+            `;
+            }
+
             voteBox.append(newVoteCard);
         };
     };
@@ -57,7 +71,7 @@ socket.onmessage = function(event) {
             } else {
                 const voteCardHtml = `
                 <p>
-                    ${sender}: <span class="vote-value-hidden">hidden</span>
+                    ${sender}: <span class="vote-value-hidden"></span>
                 </p>
             `;
             }
@@ -68,7 +82,7 @@ socket.onmessage = function(event) {
             if (isRevealed) {
                 voteValue.textContent = message;
             } else {
-                voteValue.textContent = "hidden";
+                voteValue.textContent = "";
             }
         };
     };
@@ -77,7 +91,7 @@ socket.onmessage = function(event) {
         if (message) {
             const voteValues = document.querySelectorAll("span.vote-value");
             voteValues.forEach(voteValue => {
-                voteValue.textContent = "hidden";
+                voteValue.textContent = "";
                 voteValue.className = "vote-value-hidden";
             });
         }
@@ -86,7 +100,7 @@ socket.onmessage = function(event) {
     if (messageType == "reset") {
         const voteValues = document.querySelectorAll("span.vote-value");
         voteValues.forEach(voteValue => {
-                voteValue.textContent = "hidden";
+                voteValue.textContent = "";
                 voteValue.className = "vote-value-hidden";
             });
     };
