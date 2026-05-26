@@ -3,18 +3,22 @@ name = "mbta-scrum-poker"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.12"
 classifiers = [
   "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
 ]
 dependencies = [
   "channels[daphne]>=4.3.2",
   "channels-redis>=4.3",
+  "daphne>=4.2.1",
   "dj-database-url>=3.1.2",
   "django>=6.0.4",
+  "gunicorn>=26",
   "psycopg2-binary>=2.9.12",
+  "uvicorn>=0.48",
   "whitenoise[brotli]>=6.12",
 ]
 
