@@ -24,7 +24,7 @@ socket.onmessage = function(event) {
             newVoteCard.innerHTML = `
                 <p>
                     ${sender}: <span class="vote-value">None</span>
-                </p>
+                </p> <button class="kick-button" id="{{ vote.user_name }}"type="button">X</button>
             `;
             voteBox.append(newVoteCard);
         };
