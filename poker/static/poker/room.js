@@ -120,6 +120,8 @@ const voteButtons = document.querySelectorAll("button[id^=vote-button]");
 
 voteButtons.forEach(voteButton => {
     voteButton.addEventListener("click", (event) => {
+        voteButton.classList.add("selected");
+        console.log(voteButton.classList);
         const voteValue = event.target.textContent;
         socket.send(JSON.stringify({
             "message": voteValue,
