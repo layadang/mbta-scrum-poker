@@ -120,6 +120,7 @@ const voteButtons = document.querySelectorAll("button[id^=vote-button]");
 
 voteButtons.forEach(voteButton => {
     voteButton.addEventListener("click", (event) => {
+        voteButtons.forEach(btn => btn.classList.remove("selected"));
         voteButton.classList.add("selected");
         console.log(voteButton.classList);
         const voteValue = event.target.textContent;
