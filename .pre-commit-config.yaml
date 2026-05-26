@@ -24,10 +24,12 @@ repos:
       - id: mypy
         args: ["--show-traceback"]
         additional_dependencies:
+        - dj-database-url
         - django-stubs
         - channels[daphne]
         - types-channels
         - types-redis
+        - psycopg
 
   - repo: https://github.com/djlint/djLint
     rev: v1.36.4
