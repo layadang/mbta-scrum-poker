@@ -1,56 +1,49 @@
+{% extends "base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta name="description" content="An MBTA-themed scrum poker">
-        <meta name="keywords" content="mbta, scrum, poker, planning">
-        <title>MBTA Scrum Poker</title>
-        <script src="{% static 'poker/room.js' %}" defer></script>
-    </head>
-    <body>
-        <span id="room-slug" hidden>{{ room.slug }}</span>
-        <h1>Welcome to "{{ room.room_name }}"!</h1>
-        {% if user_name %}
-            <h2>You are: {{ user_name }}</h2>
-            <span id="user-name" hidden>{{ user_name }}</span>
-        {% else %}
-            <h2>Spectator mode</h2>
-        {% endif %}
-        <div id="vote-data-box">
-            {% for vote in votes %}
-                <div class="vote-data-card" id="vote-data-card-{{ vote.user_name }}">
-                    <p>
-                        {{ vote.user_name }}:
-                        {% if room.is_revealed %}
-                            <span class="vote-value">{{ vote.value }}</span>
-                        {% else %}
-                            <span class="vote-value-hidden">hidden</span>
-                        {% endif %}
-                    </p>
-                    {% if mode == "join" %}<button class="kick-button" id="{{ vote.user_name }}"type="button">X</button>{% endif %}
-                </div>
-            {% endfor %}
-        </div>
-        {% if mode == "join" %}
-            <form method="post" action="" id="vote-form">
-                {% csrf_token %}
-                <input type="hidden" name="action" value="vote">
-                <div>
-                    {% for value in vote_choices %}
-                        <button type="button" class="vote-button" id="vote-button-{{ value }}">{{ value }}</button>
-                    {% endfor %}
-                </div>
-            </form>
-        {% endif %}
-        <form method="post" action="" id="action-box">
+{% block scripts %}
+    <script src="{% static 'poker/room.js' %}" defer></script>
+{% endblock scripts %}
+{% block content %}
+    <span id="room-slug" hidden>{{ room.slug }}</span>
+    <h1>Welcome to "{{ room.room_name }}"!</h1>
+    {% if user_name %}
+        <h2>You are: {{ user_name }}</h2>
+        <span id="user-name" hidden>{{ user_name }}</span>
+    {% else %}
+        <h2>Spectator mode</h2>
+    {% endif %}
+    <div id="vote-data-box">
+        {% for vote in votes %}
+            <div class="vote-data-card" id="vote-data-card-{{ vote.user_name }}">
+                <p>
+                    {{ vote.user_name }}:
+                    {% if room.is_revealed %}
+                        <span class="vote-value">{{ vote.value }}</span>
+                    {% else %}
+                        <span class="vote-value-hidden">hidden</span>
+                    {% endif %}
+                </p>
+                {% if mode == "join" %}<button class="kick-button" id="{{ vote.user_name }}"type="button">X</button>{% endif %}
+            </div>
+        {% endfor %}
+    </div>
+    {% if mode == "join" %}
+        <form method="post" action="" id="vote-form">
             {% csrf_token %}
-            {% if mode == "join" %}
-                <button type="submit" name="action" value="reveal" id="reveal-button">Reveal</button>
-                <button type="submit" name="action" value="reset" id="reset-button">Reset</button>
-            {% endif %}
-            <button type="submit" name="action" value="exit" id="exit-button">Exit</button>
+            <input type="hidden" name="action" value="vote">
+            <div>
+                {% for value in vote_choices %}
+                    <button type="button" class="vote-button" id="vote-button-{{ value }}">{{ value }}</button>
+                {% endfor %}
+            </div>
         </form>
-    </body>
-</html>
+    {% endif %}
+    <form method="post" action="" id="action-box">
+        {% csrf_token %}
+        {% if mode == "join" %}
+            <button type="submit" name="action" value="reveal" id="reveal-button">Reveal</button>
+            <button type="submit" name="action" value="reset" id="reset-button">Reset</button>
+        {% endif %}
+        <button type="submit" name="action" value="exit" id="exit-button">Exit</button>
+    </form>
+{% endblock content %}

@@ -1,32 +1,25 @@
+{% extends "base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta name="description" content="An MBTA-themed scrum poker">
-        <meta name="keywords" content="mbta, scrum, poker, planning">
-        <title>MBTA Scrum Poker</title>
-        <script src="{% static 'poker/index.js' %}" defer></script>
-    </head>
-    <body>
-        <h1>Welcome!</h1>
-        <form method="post" action="" id="entry">
-            {% csrf_token %}
-            <div>
-                <input type="text"
-                       id="user_name"
-                       name="user_name"
-                       placeholder="Your nickname">
-                <input type="text"
-                       id="room_name"
-                       name="room_name"
-                       placeholder="Room name"
-                       required>
-                <button type="submit" name="action" value="join">Join Room</button>
-                <button type="submit" name="action" value="spectate">Spectate</button>
-            </div>
-            {% if error_message %}<p>{{ error_message }}</p>{% endif %}
-        </form>
-    </body>
-</html>
+{% block scripts %}
+    <script src="{% static 'poker/index.js' %}" defer></script>
+{% endblock scripts %}
+{% block content %}
+    <h1>Welcome!</h1>
+    <form method="post" action="" id="entry">
+        {% csrf_token %}
+        <div>
+            <input type="text"
+                   id="user_name"
+                   name="user_name"
+                   placeholder="Your nickname">
+            <input type="text"
+                   id="room_name"
+                   name="room_name"
+                   placeholder="Room name"
+                   required>
+            <button type="submit" name="action" value="join">Join Room</button>
+            <button type="submit" name="action" value="spectate">Spectate</button>
+        </div>
+        {% if error_message %}<p>{{ error_message }}</p>{% endif %}
+    </form>
+{% endblock content %}
