@@ -29,6 +29,7 @@
                             <span class="vote-value-hidden">hidden</span>
                         {% endif %}
                     </p>
+                    {% if mode == "join" %}<button class="kick-button" id="{{ vote.user_name }}"type="button">X</button>{% endif %}
                 </div>
             {% endfor %}
         </div>

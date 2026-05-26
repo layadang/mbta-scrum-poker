@@ -47,6 +47,11 @@ class RoomConsumer(AsyncWebsocketConsumer):
         if message_type == "reset":
             await self.reset_vote_items(slug)
 
+        if message_type == "kick":
+            to_kick = data.get("to_kick")
+            message_to_send.update({"to_kick": to_kick})
+            await self.remove_vote_item(slug, to_kick)
+
         await self.channel_layer.group_send(group=self.room_group_name, message=message_to_send)
 
     async def room_message(self, event):
@@ -84,6 +89,12 @@ class RoomConsumer(AsyncWebsocketConsumer):
         room.save()
         return room.is_revealed
 
+    @database_sync_to_async
+    def remove_vote(self, slug, user_to_kick):
+        room = Room.objects.get(slug=slug)
+        vote = room.vote_set.get(user_name=user_to_kick)
+        vote.delete()
+
     async def reveal_room_vote(self, slug):
         return await self.reveal_all_vote_items(slug)
 
@@ -95,6 +106,9 @@ class RoomConsumer(AsyncWebsocketConsumer):
 
     async def save_vote_item(self, sender, message, slug):
         await self.create_vote_item(sender, message, slug)
+
+    async def remove_vote_item(self, slug, user_to_kick):
+        await self.remove_vote(slug, user_to_kick)
 
 
 class IndexConsumer(AsyncWebsocketConsumer):

@@ -89,8 +89,17 @@ socket.onmessage = function(event) {
                 voteValue.textContent = "hidden";
                 voteValue.className = "vote-value-hidden";
             });
-        }
+    };
 
+    if (messageType == "kick") {
+        const voteBox = document.getElementById("vote-data-box");
+        const toKick = data.to_kick;
+        // Delete vote card
+        const voteValueElement = document.getElementById(`vote-data-card-${toKick}`);
+            if (voteValueElement) {
+                voteValueElement.remove();
+            };
+        };
 };
 
 const voteButtons = document.querySelectorAll("button[id^=vote-button]");
@@ -132,6 +141,19 @@ resetButton?.addEventListener("click", (event) => {
         "message_type": "reset"
     }));
 });
+
+const kickButtons = document.querySelectorAll(".kick-button")
+kickButtons.forEach(kickButton => {
+    kickButton.addEventListener("click", (event) => {
+        socket.send(JSON.stringify({
+            "message": roomSlug,
+            "sender": userName,
+            "to_kick": kickButton.id,
+            "message_type": "kick"
+        }));
+    });
+})
+
 
 socket.onclose = (event) => {
     console.log("Connection closed", event.code, event.reason);
