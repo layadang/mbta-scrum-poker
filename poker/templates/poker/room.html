@@ -38,7 +38,7 @@
             <div id="vote-data-box" class="vote-data-box">
                 {% for vote in votes %}
                     <div class="vote-data-card" id="vote-data-card-{{ vote.user_name }}">
-                        <div class="vote-data-content {% if vote.value != None %}vote-value-active{% endif %}">
+                        <div class="vote-data-content">
                             <p>{{ vote.user_name }}</p>
                             {% if room.is_revealed %}
                                 <span class="vote-value">{{ vote.value }}</span>

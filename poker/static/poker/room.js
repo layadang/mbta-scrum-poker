@@ -60,24 +60,29 @@ socket.onmessage = function(event) {
         const voteValueElement = document.getElementById(`vote-data-card-${sender}`);
         if (voteValueElement == null) {
             const newVoteCard = document.createElement("div");
-            newVoteCard.className = "vote-data-card";
+            newVoteCard.className = "vote-data-card vote-data-active";
             newVoteCard.id = `vote-data-card-${sender}`
             if (isRevealed) {
                 const voteCardHtml = `
-                <p>
-                    ${sender}: <span class="vote-value">${message}</span>
-                </p>
+                <div class="vote-data-content">
+                    <p>
+                        ${sender} <span class="vote-value">${message}</span>
+                    </p>
+                </div>
             `;
             } else {
                 const voteCardHtml = `
-                <p>
-                    ${sender}: <span class="vote-value-hidden"></span>
-                </p>
+                <div class="vote-data-content">
+                    <p>
+                        ${sender} <span class="vote-value-hidden"></span>
+                    </p>
+                </div>
             `;
             }
             newVoteCard.innerHTML = voteCardHtml;
             voteBox.append(newVoteCard);
         } else {
+            voteValueElement.classList.add("vote-data-active");
             const voteValue = voteValueElement.querySelector("span");
             if (isRevealed) {
                 voteValue.textContent = message;
