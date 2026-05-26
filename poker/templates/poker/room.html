@@ -5,14 +5,12 @@
 {% endblock scripts %}
 {% block content %}
     <span id="room-slug" hidden>{{ room.slug }}</span>
-    <h1>Welcome to "{{ room.room_name }}"!</h1>
-    {% if user_name %}
-        <h2>You are: {{ user_name }}</h2>
-        <span id="user-name" hidden>{{ user_name }}</span>
-    {% else %}
-        <h2>Spectator mode</h2>
-    {% endif %}
-    <div id="vote-data-box">
+    <div class="entering-room-text">
+        <h1 class="entering-text">
+            <b>Now Approaching: </b>{{ room.room_name }}
+        </h1>
+    </div>
+    <div id="vote-data-box" class="vote-data-box">
         {% for vote in votes %}
             <div class="vote-data-card" id="vote-data-card-{{ vote.user_name }}">
                 <p>
@@ -27,6 +25,12 @@
             </div>
         {% endfor %}
     </div>
+    {% if user_name %}
+        <h2>You are: {{ user_name }}</h2>
+        <span id="user-name" hidden>{{ user_name }}</span>
+    {% else %}
+        <h2>Spectator mode</h2>
+    {% endif %}
     {% if mode == "join" %}
         <form method="post" action="" id="vote-form">
             {% csrf_token %}

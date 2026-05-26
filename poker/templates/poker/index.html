@@ -4,22 +4,32 @@
     <script src="{% static 'poker/index.js' %}" defer></script>
 {% endblock scripts %}
 {% block content %}
-    <h1>Welcome!</h1>
-    <form method="post" action="" id="entry">
-        {% csrf_token %}
-        <div>
-            <input type="text"
-                   id="user_name"
-                   name="user_name"
-                   placeholder="Your nickname">
-            <input type="text"
-                   id="room_name"
-                   name="room_name"
-                   placeholder="Room name"
-                   required>
-            <button type="submit" name="action" value="join">Join Room</button>
-            <button type="submit" name="action" value="spectate">Spectate</button>
+    <div class="opening-container">
+        <div class="welcome-message">
+            <h1>WELCOME</h1>
         </div>
-        {% if error_message %}<p>{{ error_message }}</p>{% endif %}
-    </form>
+        <div class="title-message">
+            <h1>mbta scrum poker</h1>
+        </div>
+        <div class="enter-form">
+            <form method="post" action="" id="entry">
+                {% csrf_token %}
+                <div class="enter-choices">
+                    <div class="input-boxes">
+                        <input type="text" id="user_name" name="user_name" placeholder="Nickname">
+                        <input type="text"
+                               id="room_name"
+                               name="room_name"
+                               placeholder="Room name"
+                               required>
+                    </div>
+                    <div "enter-buttons">
+                        <button type="submit" name="action" value="join" class="join-room-button">JOIN ROOM</button>
+                        <button type="submit" name="action" value="spectate" class="spectate-button">SPECTATE</button>
+                    </div>
+                </div>
+                {% if error_message %}<p>{{ error_message }}</p>{% endif %}
+            </form>
+        </div>
+    </div>
 {% endblock content %}

@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
     <head>
@@ -6,6 +7,7 @@
         <meta name="description" content="An MBTA-themed scrum poker">
         <meta name="keywords" content="mbta, scrum, poker, planning">
         <title>MBTA Scrum Poker</title>
+        <link rel="stylesheet" href="{% static "css/base.css" %}">
         {% block scripts %}
         {% endblock scripts %}
     </head>
@@ -13,6 +15,11 @@
         <div class="main-container">
             {% block content %}
             {% endblock content %}
+        </div>
+        <div class="footer">
+            <p>
+                made by <a href="https://github.com/layadang/mbta-scrum-poker" target="_blank">@layadang</a>
+            </p>
         </div>
     </body>
 </html>
