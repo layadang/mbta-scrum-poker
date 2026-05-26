@@ -1,4 +1,4 @@
-const socket = new WebSocket(`wss://${window.location.host}/ws/index/`)
+const socket = new WebSocket(`wss://${window.location.host}:10000/ws/index/`)
 
 socket.onmessage = function(event) {
     console.log("server: " + event.data);

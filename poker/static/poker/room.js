@@ -1,7 +1,7 @@
 const roomSlug = document.getElementById("room-slug")?.textContent?.trim();
 const roomMode = document.getElementById("room-mode")?.textContent?.trim();
 const userName = document.getElementById("user-name")?.textContent?.trim();
-const socket = new WebSocket(`wss://${window.location.host}/ws/room/${roomSlug}/`)
+const socket = new WebSocket(`wss://${window.location.host}:10000/ws/room/${roomSlug}/`)
 
 console.log(socket)
 
