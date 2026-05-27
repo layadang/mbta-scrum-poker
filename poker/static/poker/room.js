@@ -4,15 +4,11 @@ const userName = document.getElementById("user-name")?.textContent?.trim();
 
 const socket = new WebSocket(
   window.location.hostname === "localhost"
-    ? `ws://localhost:10000/ws/room/${roomSlug}/`
+    ? `ws://localhost:8000/ws/room/${roomSlug}/`
     : `wss://mbtascrumpoker.onrender.com/ws/room/${roomSlug}/`
 );
 
-console.log(socket)
-
 socket.onmessage = function(event) {
-    console.log("server: " + event.data);
-
     const data = JSON.parse(event.data);
 
     const sender = data.sender;
@@ -67,6 +63,7 @@ socket.onmessage = function(event) {
             const newVoteCard = document.createElement("div");
             newVoteCard.className = "vote-data-card vote-data-active";
             newVoteCard.id = `vote-data-card-${sender}`
+            let voteCardHtml = "";
             if (isRevealed) {
                 const voteCardHtml = `
                 <div class="vote-data-content">
@@ -98,17 +95,31 @@ socket.onmessage = function(event) {
     };
 
     if (messageType == "reveal") {
+        const votes = data.votes;
         if (message) {
-            const voteValues = document.querySelectorAll("span.vote-value");
+            Object.entries(votes).forEach(([user, value]) => {
+                const card = document.getElementById(`vote-data-card-${user}`);
+                if (!card) return;
+                const voteSpan = card.querySelector("span");
+
+                voteSpan.textContent = value ? value : "None";
+                voteSpan.className = "vote-value";
+                card.classList.remove("vote-data-active");
+            });
+
+        } else {
+            // Hide all votes
+            const voteValues = document.querySelectorAll(".vote-data-content span");
+
             voteValues.forEach(voteValue => {
                 voteValue.textContent = "";
                 voteValue.className = "vote-value-hidden";
             });
         }
-    };
+    }
 
     if (messageType == "reset") {
-        const voteValues = document.querySelectorAll("span.vote-value");
+        const voteValues = document.querySelectorAll(".vote-data-content span");
         voteValues.forEach(voteValue => {
                 voteValue.textContent = "";
                 voteValue.className = "vote-value-hidden";
@@ -132,7 +143,6 @@ voteButtons.forEach(voteButton => {
     voteButton.addEventListener("click", (event) => {
         voteButtons.forEach(btn => btn.classList.remove("selected"));
         voteButton.classList.add("selected");
-        console.log(voteButton.classList);
         const voteValue = event.target.textContent;
         socket.send(JSON.stringify({
             "message": voteValue,
