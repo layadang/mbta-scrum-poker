@@ -11,7 +11,7 @@ uv venv
 uv sync
 ```
 
-This Django project uses PostgresSQL as a database and Redis as a message broker. The server is ran as an ASGI application using [`daphne`](https://github.com/django/daphne/). Finally, it is deployed using [Render](https://render.com/).
+> This Django project uses PostgresSQL as a database and Redis as a message broker. The server is ran as an ASGI application using [`daphne`](https://github.com/django/daphne/). Finally, it is deployed using [Render](https://render.com/).
 
 Make sure PostgreSQL and Redis are running locally and environment variables ([`example.env`](/example.env)) is configured before starting the server:
 
