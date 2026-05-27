@@ -127,7 +127,7 @@ socket.onmessage = function(event) {
     }
 
     if (messageType == "reset") {
-        const voteValues = document.querySelectorAll("span.vote-value");
+        const voteValues = document.querySelectorAll(".vote-data-content span");
         voteValues.forEach(voteValue => {
                 voteValue.textContent = "";
                 voteValue.className = "vote-value-hidden";
