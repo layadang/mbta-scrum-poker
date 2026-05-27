@@ -4,7 +4,7 @@ Scrum-planning app that is also (green line) MBTA themed! Built for real-time sy
 
 ## Installation
 
-This project uses package manager [`uv`](https://docs.astral.sh/uv/getting-started/installation/). To get started:
+Use the package manager [`uv`](https://docs.astral.sh/uv/getting-started/installation/) to get started:
 
 ```bash
 uv venv
@@ -13,7 +13,7 @@ uv sync
 
 > This Django project uses PostgresSQL as a database and Redis as a message broker. The server is ran as an ASGI application using [`daphne`](https://github.com/django/daphne/). Finally, it is deployed using [Render](https://render.com/).
 
-Make sure PostgreSQL and Redis are running locally and environment variables ([`example.env`](/example.env)) is configured before starting the server:
+Make sure PostgreSQL and Redis are running locally and environment variables ([`example.env`](/example.env)) are configured before starting the server:
 
 ```bash
 chmod +x run-local
