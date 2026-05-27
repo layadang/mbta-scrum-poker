@@ -1,7 +1,7 @@
 const socket = new WebSocket(
   window.location.hostname === "localhost"
-    ? "ws://localhost:10000"
-    : "wss://mbtascrumpoker.onrender.com"
+    ? "ws://localhost/ws/index/"
+    : "wss://mbtascrumpoker.onrender.com/ws/index/"
 );
 
 socket.onmessage = function(event) {
