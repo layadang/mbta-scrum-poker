@@ -1,6 +1,6 @@
 const socket = new WebSocket(
   window.location.hostname === "localhost"
-    ? "ws://localhost/ws/index/"
+    ? "ws://localhost:8000/ws/index/"
     : "wss://mbtascrumpoker.onrender.com/ws/index/"
 );
 

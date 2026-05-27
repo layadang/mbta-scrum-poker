@@ -2,13 +2,13 @@ const roomSlug = document.getElementById("room-slug")?.textContent?.trim();
 const roomMode = document.getElementById("room-mode")?.textContent?.trim();
 const userName = document.getElementById("user-name")?.textContent?.trim();
 
-const socket = new WebSocket(
-  window.location.hostname === "localhost"
-    ? `ws://localhost/ws/room/${roomSlug}/`
-    : `wss://mbtascrumpoker.onrender.com/ws/room/${roomSlug}/`
-);
+// const socket = new WebSocket(
+//   window.location.hostname === "localhost"
+//     ? `ws://localhost:8000/ws/room/${roomSlug}/`
+//     : `wss://mbtascrumpoker.onrender.com/ws/room/${roomSlug}/`
+// );
 
-console.log(socket)
+const socket = new WebSocket(`ws://${window.location.host}/ws/room/${roomSlug}/`)
 
 socket.onmessage = function(event) {
     console.log("server: " + event.data);
@@ -67,6 +67,7 @@ socket.onmessage = function(event) {
             const newVoteCard = document.createElement("div");
             newVoteCard.className = "vote-data-card vote-data-active";
             newVoteCard.id = `vote-data-card-${sender}`
+            let voteCardHtml = "";
             if (isRevealed) {
                 const voteCardHtml = `
                 <div class="vote-data-content">
@@ -98,14 +99,32 @@ socket.onmessage = function(event) {
     };
 
     if (messageType == "reveal") {
+        console.log("hello,.....");
+        const votes = data.votes;
+
+        console.log(votes);
+
         if (message) {
-            const voteValues = document.querySelectorAll("span.vote-value");
+            Object.entries(votes).forEach(([user, value]) => {
+                const card = document.getElementById(`vote-data-card-${user}`);
+                if (!card) return;
+                const voteSpan = card.querySelector("span");
+
+                voteSpan.textContent = value ? value : "None";
+                voteSpan.className = "vote-value";
+                card.classList.remove("vote-data-active");
+            });
+
+        } else {
+            // Hide all votes
+            const voteValues = document.querySelectorAll(".vote-data-content span");
+
             voteValues.forEach(voteValue => {
                 voteValue.textContent = "";
                 voteValue.className = "vote-value-hidden";
             });
         }
-    };
+    }
 
     if (messageType == "reset") {
         const voteValues = document.querySelectorAll("span.vote-value");

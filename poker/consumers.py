@@ -42,7 +42,10 @@ class RoomConsumer(AsyncWebsocketConsumer):
             await self.save_vote_item(sender, message, slug)
 
         if message_type == "reveal":
-            message = await self.reveal_room_vote(slug)
+            revealed = await self.reveal_room_vote(slug)
+            votes = await self.get_all_votes(slug)
+            message_to_send.update({"message": revealed, "votes": votes})
+            print(votes)
 
         if message_type == "reset":
             await self.reset_vote_items(slug)
@@ -95,6 +98,12 @@ class RoomConsumer(AsyncWebsocketConsumer):
         vote = room.vote_set.get(user_name=user_to_kick)
         vote.delete()
 
+    @database_sync_to_async
+    def get_votes(self, slug):
+        room = Room.objects.get(slug=slug)
+
+        return {vote.user_name: vote.value for vote in room.vote_set.all()}
+
     async def reveal_room_vote(self, slug):
         return await self.reveal_all_vote_items(slug)
 
@@ -109,6 +118,9 @@ class RoomConsumer(AsyncWebsocketConsumer):
 
     async def remove_vote_item(self, slug, user_to_kick):
         await self.remove_vote(slug, user_to_kick)
+
+    async def get_all_votes(self, slug):
+        return await self.get_votes(slug)
 
 
 class IndexConsumer(AsyncWebsocketConsumer):
