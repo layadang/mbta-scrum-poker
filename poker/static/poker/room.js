@@ -8,6 +8,16 @@ const socket = new WebSocket(
     : `wss://mbtascrumpoker.onrender.com/ws/room/${roomSlug}/`
 );
 
+console.log(socket);
+
+function sendSocketMessage(payload) {
+    if (socket.readyState === WebSocket.OPEN) {
+        socket.send(JSON.stringify(payload));
+    } else {
+        console.warn("WebSocket is not open.", socket.readyState);
+    }
+}
+
 socket.onmessage = function(event) {
     const data = JSON.parse(event.data);
 
@@ -68,7 +78,7 @@ socket.onmessage = function(event) {
                 const voteCardHtml = `
                 <div class="vote-data-content">
                     <p>
-                        ${sender} <span class="vote-value">${message}</span>
+                        ${sender} <span class="vote-value">${message ? message : "None"}</span>
                     </p>
                 </div>
             `;
@@ -144,50 +154,50 @@ voteButtons.forEach(voteButton => {
         voteButtons.forEach(btn => btn.classList.remove("selected"));
         voteButton.classList.add("selected");
         const voteValue = event.target.textContent;
-        socket.send(JSON.stringify({
+        sendSocketMessage({
             "message": voteValue,
             "sender": userName,
             "message_type": "vote"
-        }));
+        });
     });
 });
 
 const exitButton = document.getElementById("exit-button")
 exitButton.addEventListener("click", (event) => {
-    socket.send(JSON.stringify({
+    sendSocketMessage({
         "message": roomSlug,
         "sender": userName,
         "message_type": "exit"
-    }));
+    });
 });
 
 const revealButton = document.getElementById("reveal-button")
 revealButton?.addEventListener("click", (event) => {
-    socket.send(JSON.stringify({
+    sendSocketMessage({
         "message": roomSlug,
         "sender": userName,
         "message_type": "reveal"
-    }));
+    });
 });
 
 const resetButton = document.getElementById("reset-button")
 resetButton?.addEventListener("click", (event) => {
-    socket.send(JSON.stringify({
+    sendSocketMessage({
         "message": roomSlug,
         "sender": userName,
         "message_type": "reset"
-    }));
+    });
 });
 
 const kickButtons = document.querySelectorAll(".kick-button")
 kickButtons.forEach(kickButton => {
     kickButton.addEventListener("click", (event) => {
-        socket.send(JSON.stringify({
+        sendSocketMessage({
             "message": roomSlug,
             "sender": userName,
             "to_kick": kickButton.id,
             "message_type": "kick"
-        }));
+        });
     });
 })
 

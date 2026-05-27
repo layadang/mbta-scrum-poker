@@ -3,8 +3,8 @@ from django.utils.text import slugify
 
 
 class Room(models.Model):
-    room_name = models.CharField(max_length=50)
-    slug = models.SlugField(max_length=100, blank=True)
+    room_name = models.CharField(max_length=50, unique=True)
+    slug = models.SlugField(max_length=100, blank=True, unique=True)
     created_at = models.DateTimeField(auto_now_add=True)
     is_revealed = models.BooleanField(default=False)
 
