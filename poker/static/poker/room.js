@@ -1,7 +1,12 @@
 const roomSlug = document.getElementById("room-slug")?.textContent?.trim();
 const roomMode = document.getElementById("room-mode")?.textContent?.trim();
 const userName = document.getElementById("user-name")?.textContent?.trim();
-const socket = new WebSocket(`ws://${window.location.host}/ws/room/${roomSlug}/`)
+
+const socket = new WebSocket(
+  window.location.hostname === "localhost"
+    ? `ws://localhost:10000/ws/room/${roomSlug}/`
+    : `wss://mbtascrumpoker.onrender.com/ws/room/${roomSlug}/`
+);
 
 console.log(socket)
 
@@ -60,24 +65,29 @@ socket.onmessage = function(event) {
         const voteValueElement = document.getElementById(`vote-data-card-${sender}`);
         if (voteValueElement == null) {
             const newVoteCard = document.createElement("div");
-            newVoteCard.className = "vote-data-card";
+            newVoteCard.className = "vote-data-card vote-data-active";
             newVoteCard.id = `vote-data-card-${sender}`
             if (isRevealed) {
                 const voteCardHtml = `
-                <p>
-                    ${sender}: <span class="vote-value">${message}</span>
-                </p>
+                <div class="vote-data-content">
+                    <p>
+                        ${sender} <span class="vote-value">${message}</span>
+                    </p>
+                </div>
             `;
             } else {
                 const voteCardHtml = `
-                <p>
-                    ${sender}: <span class="vote-value-hidden"></span>
-                </p>
+                <div class="vote-data-content">
+                    <p>
+                        ${sender} <span class="vote-value-hidden"></span>
+                    </p>
+                </div>
             `;
             }
             newVoteCard.innerHTML = voteCardHtml;
             voteBox.append(newVoteCard);
         } else {
+            voteValueElement.classList.add("vote-data-active");
             const voteValue = voteValueElement.querySelector("span");
             if (isRevealed) {
                 voteValue.textContent = message;

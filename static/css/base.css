@@ -177,8 +177,8 @@ input#user_name::placeholder, input#room_name::placeholder {
     height: 12rem;
 }
 
-.vote-value-active p {
-    color: #ee9648;
+.vote-data-active p {
+    color: #ED8B00;
     font-weight: bold;
 }
 
