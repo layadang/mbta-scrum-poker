@@ -4,7 +4,7 @@ const userName = document.getElementById("user-name")?.textContent?.trim();
 
 const socket = new WebSocket(
   window.location.hostname === "localhost"
-    ? `ws://localhost:10000/ws/room/${roomSlug}/`
+    ? `ws://localhost/ws/room/${roomSlug}/`
     : `wss://mbtascrumpoker.onrender.com/ws/room/${roomSlug}/`
 );
 
