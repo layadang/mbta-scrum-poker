@@ -1,4 +1,8 @@
-const socket = new WebSocket(`wss://${window.location.host}:10000/ws/index/`)
+const socket = new WebSocket(
+  window.location.hostname === "localhost"
+    ? "ws://localhost:10000"
+    : "wss://mbtascrumpoker.onrender.com"
+);
 
 socket.onmessage = function(event) {
     console.log("server: " + event.data);

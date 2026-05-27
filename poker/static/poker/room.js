@@ -1,7 +1,12 @@
 const roomSlug = document.getElementById("room-slug")?.textContent?.trim();
 const roomMode = document.getElementById("room-mode")?.textContent?.trim();
 const userName = document.getElementById("user-name")?.textContent?.trim();
-const socket = new WebSocket(`wss://${window.location.host}:10000/ws/room/${roomSlug}/`)
+
+const socket = new WebSocket(
+  window.location.hostname === "localhost"
+    ? "ws://localhost:10000"
+    : "wss://mbtascrumpoker.onrender.com"
+);
 
 console.log(socket)
 
