@@ -45,7 +45,6 @@ class RoomConsumer(AsyncWebsocketConsumer):
             revealed = await self.reveal_room_vote(slug)
             votes = await self.get_all_votes(slug)
             message_to_send.update({"message": revealed, "votes": votes})
-            print(votes)
 
         if message_type == "reset":
             await self.reset_vote_items(slug)

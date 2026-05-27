@@ -2,17 +2,13 @@ const roomSlug = document.getElementById("room-slug")?.textContent?.trim();
 const roomMode = document.getElementById("room-mode")?.textContent?.trim();
 const userName = document.getElementById("user-name")?.textContent?.trim();
 
-// const socket = new WebSocket(
-//   window.location.hostname === "localhost"
-//     ? `ws://localhost:8000/ws/room/${roomSlug}/`
-//     : `wss://mbtascrumpoker.onrender.com/ws/room/${roomSlug}/`
-// );
-
-const socket = new WebSocket(`ws://${window.location.host}/ws/room/${roomSlug}/`)
+const socket = new WebSocket(
+  window.location.hostname === "localhost"
+    ? `ws://localhost:8000/ws/room/${roomSlug}/`
+    : `wss://mbtascrumpoker.onrender.com/ws/room/${roomSlug}/`
+);
 
 socket.onmessage = function(event) {
-    console.log("server: " + event.data);
-
     const data = JSON.parse(event.data);
 
     const sender = data.sender;
@@ -99,11 +95,7 @@ socket.onmessage = function(event) {
     };
 
     if (messageType == "reveal") {
-        console.log("hello,.....");
         const votes = data.votes;
-
-        console.log(votes);
-
         if (message) {
             Object.entries(votes).forEach(([user, value]) => {
                 const card = document.getElementById(`vote-data-card-${user}`);
@@ -151,7 +143,6 @@ voteButtons.forEach(voteButton => {
     voteButton.addEventListener("click", (event) => {
         voteButtons.forEach(btn => btn.classList.remove("selected"));
         voteButton.classList.add("selected");
-        console.log(voteButton.classList);
         const voteValue = event.target.textContent;
         socket.send(JSON.stringify({
             "message": voteValue,

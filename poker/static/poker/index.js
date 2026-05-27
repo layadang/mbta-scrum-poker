@@ -4,10 +4,6 @@ const socket = new WebSocket(
     : "wss://mbtascrumpoker.onrender.com/ws/index/"
 );
 
-socket.onmessage = function(event) {
-    console.log("server: " + event.data);
-}
-
 document.getElementById("entry").addEventListener("submit", function (event) {
     const userName = document.getElementById("user_name").value;
     const roomName = document.getElementById("room_name").value;
