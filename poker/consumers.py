@@ -100,7 +100,6 @@ class RoomConsumer(AsyncWebsocketConsumer):
     @database_sync_to_async
     def get_votes(self, slug):
         room = Room.objects.get(slug=slug)
-
         return {vote.user_name: vote.value for vote in room.vote_set.all()}
 
     async def reveal_room_vote(self, slug):

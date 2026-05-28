@@ -12,7 +12,11 @@ def index(request):
         user_name = request.POST.get("user_name").strip()
         action = request.POST.get("action")
 
-        room, _ = Room.objects.get_or_create(room_name=room_name)
+        try:
+            room, _ = Room.objects.get_or_create(room_name=room_name)
+        except (MultipleObjectsReturned, IntegrityError):
+            error_message = {"error_message": "Internal database error, please try again."}
+            return render(request, "poker/index.html", error_message)
 
         request.session["user_name"] = user_name
         request.session["mode"] = action

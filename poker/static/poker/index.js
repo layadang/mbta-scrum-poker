@@ -1,7 +1,7 @@
 const socket = new WebSocket(
-  window.location.hostname === "localhost"
-    ? "ws://localhost:8000/ws/index/"
-    : "wss://mbtascrumpoker.onrender.com/ws/index/"
+    ["localhost", "127.0.0.1"].includes(window.location.hostname)
+    ? `ws://localhost:8000/ws/index/`
+    : `wss://mbtascrumpoker.onrender.com/ws/index/`
 );
 
 document.getElementById("entry").addEventListener("submit", function (event) {
