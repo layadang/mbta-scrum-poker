@@ -1,6 +1,6 @@
 from django.core.exceptions import MultipleObjectsReturned
 from django.db import IntegrityError
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
 from poker.models import Room, Vote
@@ -12,7 +12,11 @@ def index(request):
         user_name = request.POST.get("user_name").strip()
         action = request.POST.get("action")
 
-        room, _ = Room.objects.get_or_create(room_name=room_name)
+        try:
+            room, _ = Room.objects.get_or_create(room_name=room_name)
+        except (MultipleObjectsReturned, IntegrityError):
+            error_message = {"error_message": "Internal database error, please try again."}
+            return render(request, "poker/index.html", error_message)
 
         request.session["user_name"] = user_name
         request.session["mode"] = action
@@ -43,7 +47,7 @@ def index(request):
 
 
 def room(request, room_slug: str):
-    room, _ = Room.objects.get_or_create(slug=room_slug)
+    room = get_object_or_404(Room, slug=room_slug)
 
     votes = room.vote_set.all()
 
