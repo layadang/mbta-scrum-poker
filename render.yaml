@@ -9,7 +9,7 @@ services:
     plan: free
     name: mbtascrumpoker
     runtime: python
-    buildCommand: './build'
+    buildCommand: './build.sh'
     startCommand: 'python -m daphne -p $PORT -b 0.0.0.0 mbtascrumpoker.asgi:application'
     envVars:
       - key: DATABASE_URL
